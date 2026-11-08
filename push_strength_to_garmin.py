@@ -45,9 +45,10 @@ SESSION_LABELS = {
     "W": "Opvarmning",
     "A": "Pas A",
     "B": "Pas B",
+    "C": "Pas C",
 }
 # Order sessions are processed in when none are selected explicitly.
-SESSION_ORDER = ["W", "A", "B"]
+SESSION_ORDER = ["W", "A", "B", "C"]
 
 # Seconds of rest inserted between sets inside a strength workout.
 REST_SECS = 60

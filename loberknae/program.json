@@ -152,6 +152,99 @@
           "weight_kg": null
         }
       }
+    ],
+    "C": [
+      {
+        "n": "Vægsidde-tåhævninger",
+        "c": "Sid i en vægsidde mod væggen (~90° i knæene) og hæv/sænk hælene roligt. Træner lægge med et isometrisk forlårs-hold oveni.",
+        "d": "3 × 12",
+        "t": "Lægge",
+        "g": [
+          "Væg"
+        ],
+        "garmin": {
+          "category": "CALF_RAISE",
+          "exercise": "CALF_RAISE",
+          "mode": "reps",
+          "sets": 3,
+          "value": 12,
+          "per_side": false,
+          "weight_kg": null
+        }
+      },
+      {
+        "n": "Spansk squat",
+        "c": "Elastik bag knæene fastgjort foran dig; læn dig tilbage og lav rolige knæbøjninger. Her som gentagelser frem for isometrisk hold.",
+        "d": "3 × 10",
+        "t": "Quadriceps",
+        "g": [
+          "Elastik",
+          "el. væg"
+        ],
+        "garmin": {
+          "category": "SQUAT",
+          "exercise": "BODYWEIGHT_WALL_SQUAT",
+          "mode": "reps",
+          "sets": 3,
+          "value": 10,
+          "per_side": false,
+          "weight_kg": null
+        }
+      },
+      {
+        "n": "Enkeltbens TKE",
+        "c": "Terminal knæ-ekstension: elastik bag knæet fastgjort foran dig; stå på ét ben med let bøjet knæ og stræk knæet helt ud mod elastikken. Rammer VMO og knækontrollen tæt på fuld stræk.",
+        "d": "3 × 15 / ben",
+        "t": "Forlår/knæ",
+        "g": [
+          "Elastik"
+        ],
+        "garmin": {
+          "category": "BANDED_EXERCISES",
+          "exercise": "LEG_EXTENSION",
+          "mode": "reps",
+          "sets": 3,
+          "value": 15,
+          "per_side": true,
+          "weight_kg": null
+        }
+      },
+      {
+        "n": "Tibialis-hævninger",
+        "c": "Stå med ryg og hæle mod væggen, løft forfoden og tæerne op mod skinnebenet og sænk roligt. Styrker skinnebensmusklen — vigtig stødabsorbering og balance for løbere.",
+        "d": "3 × 20",
+        "t": "Skinneben",
+        "g": [
+          "Væg"
+        ],
+        "garmin": {
+          "category": null,
+          "exercise": null,
+          "mode": "reps",
+          "sets": 3,
+          "value": 20,
+          "per_side": false,
+          "weight_kg": null
+        }
+      },
+      {
+        "n": "Omvendte Nordics",
+        "c": "Knæl med strakte hofter (pude under knæene); læn hele kroppen langsomt bagud i én lige linje så langt du kan styre, og træk dig tilbage. Tung excentrisk forlårsøvelse — kun så langt tilbage som du har kontrol.",
+        "d": "3 × 8",
+        "t": "Forlår",
+        "g": [
+          "Måtte/pude"
+        ],
+        "garmin": {
+          "category": null,
+          "exercise": null,
+          "mode": "reps",
+          "sets": 3,
+          "value": 8,
+          "per_side": false,
+          "weight_kg": null
+        }
+      }
     ]
   },
   "parkeret": [
