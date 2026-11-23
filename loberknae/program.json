@@ -1,7 +1,7 @@
 {
   "program_name": "Styrke mod løberknæ",
   "garmin_tag": "LØBERKNÆ",
-  "version": "15-min startversion (4 × 15 min/uge, A-B-A-B). Parkerede øvelser ligger i \"parkeret\" og indgår ikke i web/Garmin — flyt dem op i en session for at udvide.",
+  "version": "15–20 min-version (6 pas/uge: A, B og C hver 2 gange, fx A-B-C-A-B-C). Lægøvelserne i A og B er kun på websiden (ingen garmin-blok). Parkerede øvelser ligger i \"parkeret\" og indgår ikke i web/Garmin — flyt dem op i en session for at udvide.",
   "note": "Fælles datakilde for websiden og Garmin-synk. Felterne n/c/d/t/g bruges af websiden. Feltet 'garmin' bruges af push_strength_to_garmin.py: category/exercise er Garmins øvelsesnavne (null = generisk step uden navn), mode er 'reps' eller 'time', value er reps eller sekunder, per_side gentager øvelsen for begge sider, weight_kg sætter en vægtmål (null = ingen).",
   "sessions": {
     "A": [
@@ -77,6 +77,15 @@
           "per_side": true,
           "weight_kg": null
         }
+      },
+      {
+        "n": "Enkeltbens lægpres, strakt knæ",
+        "c": "Stå på ét ben med strakt knæ, gerne med forfoden på kanten af stepbrættet så hælen kan synke under kanten og give fuldt udslag. Hæv langsomt op på tå og sænk kontrolleret (ca. 3 sek. ned). Rammer den store lægmuskel (gastrocnemius). Tag en håndvægt i hånden, når 15 bliver let.",
+        "d": "3 × 12–15 / ben",
+        "t": "Lægge",
+        "g": [
+          "Stepbræt"
+        ]
       }
     ],
     "B": [
@@ -151,6 +160,16 @@
           "per_side": true,
           "weight_kg": null
         }
+      },
+      {
+        "n": "Enkeltbens lægpres, bøjet knæ",
+        "c": "Som lægpres, men med knæet bøjet ca. 30–45° hele vejen. Hæv langsomt op på tå og sænk kontrolleret. Rammer den dybe lægmuskel (soleus), som står for det meste af fremdriften i løb. Håndvægt i hånden, når 15 bliver let.",
+        "d": "3 × 12–15 / ben",
+        "t": "Lægge",
+        "g": [
+          "Stepbræt",
+          "Håndvægt (valgfri)"
+        ]
       }
     ],
     "C": [
@@ -337,24 +356,6 @@
         "sets": 3,
         "value": 12,
         "per_side": false,
-        "weight_kg": null
-      }
-    },
-    {
-      "n": "Enkeltbens lægpres",
-      "c": "Stå på ét ben, gerne med forfoden på kanten af stepbrættet så hælen kan synke under kanten og give fuldt udslag. Hæv langsomt op på tå og sænk kontrolleret. Vigtig for løbere.",
-      "d": "3 × 12–15 / ben",
-      "t": "Lægge",
-      "g": [
-        "Stepbræt"
-      ],
-      "garmin": {
-        "category": "CALF_RAISE",
-        "exercise": "SINGLE_LEG_STANDING_CALF_RAISE",
-        "mode": "reps",
-        "sets": 3,
-        "value": 15,
-        "per_side": true,
         "weight_kg": null
       }
     },
