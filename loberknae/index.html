@@ -161,6 +161,25 @@
 
   .foot{color:var(--faint);font-size:12px;margin-top:22px;text-align:center}
   a{color:var(--accent)}
+
+  /* "alt gennemført" dialog */
+  .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+    padding:max(16px,env(safe-area-inset-left,0px));
+    background:rgba(10,12,16,.55)}
+  @supports (backdrop-filter:blur(2px)){.modal{backdrop-filter:blur(2px)}}
+  .modal-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 12px 44px rgba(0,0,0,.4);max-width:360px;width:100%;padding:22px 20px 18px}
+  .modal-card h3{font-family:var(--display);font-weight:600;text-transform:uppercase;
+    letter-spacing:.02em;font-size:19px;margin:0 0 8px}
+  .modal-card p{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  .btn{appearance:none;cursor:pointer;font-family:var(--body);font-weight:600;font-size:14px;
+    border-radius:10px;padding:9px 16px;border:1px solid transparent}
+  .btn-ghost{background:none;border-color:var(--line-strong);color:var(--muted)}
+  .btn-ghost:hover{color:var(--fg);border-color:var(--fg)}
+  .btn-primary{background:var(--accent);color:var(--accent-ink)}
+  .btn-primary:hover{filter:brightness(1.05)}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -273,6 +292,17 @@
   <p class="foot" id="foot"></p>
 </main>
 
+<div class="modal" id="done-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dm-title" aria-describedby="dm-text">
+    <h3 id="dm-title">Alle tre pas er gennemført 🎉</h3>
+    <p id="dm-text">Godt gået! Vil du nulstille alle afkrydsninger i alle tre pas, så du starter forfra?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="dm-keep" type="button">Behold</button>
+      <button class="btn btn-primary" id="dm-reset" type="button">Nulstil alt</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
@@ -318,7 +348,7 @@ function init(data){
       var gear=label.querySelector('.gear');
       ex.g.forEach(function(gg){ var s=document.createElement('span'); s.textContent=gg; gear.appendChild(s); });
       var cb=label.querySelector('input');
-      cb.addEventListener('change',function(){ store[key]=cb.checked; save(); updateCount(sess); });
+      cb.addEventListener('change',function(){ store[key]=cb.checked; save(); updateCount(sess); if(cb.checked && allDone()) openDoneModal(); });
       host.appendChild(label);
     });
     updateCount(sess);
@@ -340,6 +370,32 @@ function init(data){
       updateCount(sess);
     });
   });
+
+  // --- Dialog: vises når ALLE øvelser i ALLE pas er krydset af ---
+  function allDone(){
+    var keys=Object.keys(data), any=false;
+    for(var s=0;s<keys.length;s++){
+      var arr=data[keys[s]]; if(!arr||!arr.length) continue;
+      for(var i=0;i<arr.length;i++){ any=true; if(store[keys[s]+'_'+i]!==true) return false; }
+    }
+    return any;
+  }
+  var modal=document.getElementById('done-modal');
+  function openDoneModal(){ if(modal){ modal.hidden=false; var b=document.getElementById('dm-reset'); if(b) b.focus(); } }
+  function closeDoneModal(){ if(modal) modal.hidden=true; }
+  function resetAll(){
+    store={}; save();
+    document.querySelectorAll('.list[data-session] input').forEach(function(cb){ cb.checked=false; });
+    Object.keys(data).forEach(updateCount);
+    closeDoneModal();
+  }
+  if(modal){
+    var dmReset=document.getElementById('dm-reset'), dmKeep=document.getElementById('dm-keep');
+    if(dmReset) dmReset.addEventListener('click',resetAll);
+    if(dmKeep) dmKeep.addEventListener('click',closeDoneModal);
+    modal.addEventListener('click',function(e){ if(e.target===modal) closeDoneModal(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !modal.hidden) closeDoneModal(); });
+  }
 
   var tabs=Array.prototype.slice.call(document.querySelectorAll('.tab'));
   function select(tab){
