@@ -196,6 +196,19 @@
   .rest.go{animation:restflash .45s ease-in-out 3}
   @media (prefers-reduced-motion:reduce){.rest.go{animation:none}.rest-fill{transition:none}}
 
+  /* fuldskærms-alarm når pausen er slut */
+  .go-screen{position:fixed;inset:0;z-index:60;background:var(--green);color:var(--bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    text-align:center;cursor:pointer;
+    padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px))
+            max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .go-screen .go-big{font-family:var(--display);font-weight:700;text-transform:uppercase;
+    font-size:clamp(40px,13vw,76px);line-height:1;letter-spacing:.01em;text-wrap:balance}
+  .go-screen .go-small{font-size:15px;font-weight:600;opacity:.85}
+  @keyframes goflash{0%,100%{opacity:1}50%{opacity:.75}}
+  .go-screen:not([hidden]){animation:goflash .45s ease-in-out 3}
+  @media (prefers-reduced-motion:reduce){.go-screen:not([hidden]){animation:none}}
+
   /* "alt gennemført" dialog */
   .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;
     padding:max(16px,env(safe-area-inset-left,0px));
@@ -335,10 +348,16 @@
     <div class="rest-bar"><div class="rest-fill" id="rest-fill"></div></div>
     <div class="rest-btns" aria-label="Pausens længde">
       <button class="rest-dur" type="button" data-sec="30">30 s</button>
+      <button class="rest-dur" type="button" data-sec="45">45 s</button>
       <button class="rest-dur" type="button" data-sec="60">60 s</button>
       <button class="rest-dur" type="button" data-sec="90">90 s</button>
     </div>
   </div>
+</div>
+
+<div class="go-screen" id="go-screen" hidden role="alert">
+  <div class="go-big">Næste sæt!</div>
+  <div class="go-small">Tryk for at lukke</div>
 </div>
 
 <div class="modal" id="done-modal" hidden>
@@ -453,7 +472,9 @@ function init(data){
   var restEl=document.getElementById('rest'), restTime=document.getElementById('rest-time'),
       restFill=document.getElementById('rest-fill'), restLabel=document.getElementById('rest-label');
   var restSec=60, restEnd=0, restTimer=null, restHide=null, wakeLock=null;
-  try{ var savedSec=parseInt(localStorage.getItem('lk_rest'),10); if([30,60,90].indexOf(savedSec)>=0) restSec=savedSec; }catch(e){}
+  var goScreen=document.getElementById('go-screen');
+  if(goScreen) goScreen.addEventListener('click',function(){ cancelRest(); });
+  try{ var savedSec=parseInt(localStorage.getItem('lk_rest'),10); if([30,45,60,90].indexOf(savedSec)>=0) restSec=savedSec; }catch(e){}
 
   function fmt(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
   function markDur(){
@@ -487,6 +508,7 @@ function init(data){
     if(!restEl) return;
     clearInterval(restTimer); clearTimeout(restHide); restTimer=null;
     restEl.hidden=true; restEl.classList.remove('go');
+    if(goScreen) goScreen.hidden=true;
     document.body.classList.remove('resting');
     unlockScreen();
   }
@@ -495,6 +517,7 @@ function init(data){
     restTime.textContent='0:00'; restFill.style.transform='scaleX(0)';
     restLabel.textContent='Klar — næste sæt!';
     restEl.classList.add('go');
+    if(goScreen) goScreen.hidden=false;
     try{ if(navigator.vibrate) navigator.vibrate([250,150,250,150,250]); }catch(e){}
     unlockScreen();
     restHide=setTimeout(cancelRest,5000);
