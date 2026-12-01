@@ -98,22 +98,26 @@
 
   /* exercise card */
   .list{display:flex;flex-direction:column;gap:10px}
-  .ex{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;
+  .ex{display:grid;grid-template-columns:auto 1fr;gap:13px;align-items:start;
     background:var(--surface);border:1px solid var(--line);border-radius:12px;
-    padding:14px 15px;box-shadow:var(--shadow);cursor:pointer;transition:opacity .15s,border-color .15s}
-  .ex:has(input:checked){opacity:.5}
-  .ex:has(input:focus-visible){border-color:var(--accent)}
-  .box{width:22px;height:22px;margin-top:1px;border:2px solid var(--line-strong);border-radius:6px;
-    display:grid;place-items:center;transition:background .15s,border-color .15s;flex:0 0 auto}
-  .ex:has(input:checked) .box{background:var(--accent);border-color:var(--accent)}
-  .box svg{width:13px;height:13px;stroke:var(--accent-ink);stroke-width:3.4;fill:none;
-    opacity:0;transition:opacity .15s}
-  .ex:has(input:checked) .box svg{opacity:1}
-  .ex input{position:absolute;opacity:0;width:0;height:0}
-  .ex-main{min-width:0}
+    padding:14px 15px;box-shadow:var(--shadow);transition:border-color .15s}
+  .ex.done .ex-main{opacity:.5}
+  /* lodret tæller: + øverst, tal, − nederst */
+  .counter{display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 0 auto;user-select:none}
+  .cbtn{appearance:none;width:34px;height:28px;padding:0;border:1px solid var(--line-strong);
+    background:var(--surface-2);color:var(--fg);border-radius:8px;font-size:18px;font-weight:700;
+    line-height:1;cursor:pointer;display:grid;place-items:center;font-family:var(--body)}
+  .cbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .cbtn:active:not(:disabled){background:var(--accent-soft)}
+  .cbtn:disabled{opacity:.35;cursor:default}
+  .cbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .cnum{font-family:var(--display);font-weight:700;font-size:18px;min-width:1.7ch;text-align:center;
+    font-variant-numeric:tabular-nums;color:var(--fg);line-height:1.15}
+  .ex.done .cnum{color:var(--accent)}
+  .ex-main{min-width:0;transition:opacity .15s}
   .ex-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
   .ex-name{font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:.01em}
-  .ex:has(input:checked) .ex-name{text-decoration:line-through;text-decoration-color:var(--faint)}
+  .ex.done .ex-name{text-decoration:line-through;text-decoration-color:var(--faint)}
   .chip{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
     padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);
     white-space:nowrap}
@@ -306,7 +310,6 @@
 <script>
 (function(){
   "use strict";
-  var CHECK='<svg viewBox="0 0 16 16"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>';
 
   // Øvelserne hentes fra den fælles datakilde program.json (samme fil
   // som Garmin-synken bruger), så web og ur altid matcher.
@@ -324,39 +327,84 @@ function init(data){
   try{ store=JSON.parse(localStorage.getItem('lk_prog')||'{}')||{}; }catch(e){ store={}; }
   function save(){ try{ localStorage.setItem('lk_prog',JSON.stringify(store)); }catch(e){} }
 
+  var targets={};   // key -> antal sæt der skal til (tallet før "×" i dosissen)
+  var numEls={};    // key -> tal-element i tælleren
+  var rowEls={};    // key -> øvelsens <div class="ex">
+
+  function targetOf(d){
+    var m=String(d||'').match(/^\s*(\d+)/);
+    return m ? Math.max(1, parseInt(m[1],10)) : 1;
+  }
+  function countOf(key){
+    var v=store[key];
+    if(v===true) return targets[key];                 // gammel afkrydsning = fuldført
+    if(typeof v==='number' && v>0) return Math.min(v, targets[key]);
+    return 0;
+  }
+  function isDone(key){ return countOf(key) >= targets[key]; }
+
   Object.keys(data).forEach(function(sess){
     var host=document.querySelector('.list[data-session="'+sess+'"]');
     if(!host) return;
     data[sess].forEach(function(ex,i){
       var key=sess+'_'+i;
-      var checked = store[key]===true;
-      var label=document.createElement('label');
-      label.className='ex';
-      label.innerHTML=
-        '<input type="checkbox" '+(checked?'checked':'')+'>'+
-        '<span class="box">'+CHECK+'</span>'+
-        '<span class="ex-main">'+
-          '<span class="ex-top"><span class="ex-name"></span><span class="chip"></span></span>'+
-          '<span class="dose"></span>'+
-          '<span class="cue"></span>'+
-          '<span class="gear"></span>'+
-        '</span>';
-      label.querySelector('.ex-name').textContent=ex.n;
-      label.querySelector('.chip').textContent=ex.t;
-      label.querySelector('.dose').textContent=ex.d;
-      label.querySelector('.cue').textContent=ex.c;
-      var gear=label.querySelector('.gear');
-      ex.g.forEach(function(gg){ var s=document.createElement('span'); s.textContent=gg; gear.appendChild(s); });
-      var cb=label.querySelector('input');
-      cb.addEventListener('change',function(){ store[key]=cb.checked; save(); updateCount(sess); if(cb.checked && allDone()) openDoneModal(); });
-      host.appendChild(label);
+      targets[key]=targetOf(ex.d);
+
+      var row=document.createElement('div');
+      row.className='ex';
+      row.innerHTML=
+        '<div class="counter">'+
+          '<button class="cbtn cplus" type="button" aria-label="Tæl et sæt op">+</button>'+
+          '<span class="cnum"></span>'+
+          '<button class="cbtn cminus" type="button" aria-label="Tæl et sæt ned">−</button>'+
+        '</div>'+
+        '<div class="ex-main">'+
+          '<div class="ex-top"><span class="ex-name"></span><span class="chip"></span></div>'+
+          '<div class="dose"></div>'+
+          '<div class="cue"></div>'+
+          '<div class="gear"></div>'+
+        '</div>';
+      row.querySelector('.ex-name').textContent=ex.n;
+      row.querySelector('.chip').textContent=ex.t;
+      row.querySelector('.dose').textContent=ex.d;
+      row.querySelector('.cue').textContent=ex.c;
+      var gear=row.querySelector('.gear');
+      (ex.g||[]).forEach(function(gg){ var s=document.createElement('span'); s.textContent=gg; gear.appendChild(s); });
+
+      numEls[key]=row.querySelector('.cnum');
+      rowEls[key]=row;
+      row.querySelector('.cplus').addEventListener('click',function(){ bump(sess,key,1); });
+      row.querySelector('.cminus').addEventListener('click',function(){ bump(sess,key,-1); });
+
+      renderRow(key);
+      host.appendChild(row);
     });
     updateCount(sess);
   });
 
+  function renderRow(key){
+    var c=countOf(key), done=c>=targets[key], row=rowEls[key];
+    if(numEls[key]) numEls[key].textContent=String(c);
+    if(row){
+      row.classList.toggle('done',done);
+      var plus=row.querySelector('.cplus'), minus=row.querySelector('.cminus');
+      if(plus) plus.disabled=done;        // kan ikke tælle over målet
+      if(minus) minus.disabled=c<=0;      // kan ikke gå under 0
+    }
+  }
+
+  function bump(sess,key,delta){
+    var c=countOf(key)+delta;
+    if(c<0) c=0;
+    if(c>targets[key]) c=targets[key];
+    store[key]=c; save();
+    renderRow(key); updateCount(sess);
+    if(delta>0 && c>=targets[key] && allDone()) openDoneModal();
+  }
+
   function updateCount(sess){
     var total=data[sess].length, done=0;
-    for(var i=0;i<total;i++){ if(store[sess+'_'+i]===true) done++; }
+    for(var i=0;i<total;i++){ if(isDone(sess+'_'+i)) done++; }
     var el=document.querySelector('[data-count="'+sess+'"]');
     if(el) el.textContent='· '+done+'/'+total+' klaret';
   }
@@ -364,19 +412,18 @@ function init(data){
   document.querySelectorAll('.reset').forEach(function(btn){
     btn.addEventListener('click',function(){
       var sess=btn.getAttribute('data-reset');
-      data[sess].forEach(function(_,i){ delete store[sess+'_'+i]; });
+      data[sess].forEach(function(_,i){ var key=sess+'_'+i; store[key]=0; renderRow(key); });
       save();
-      document.querySelectorAll('.list[data-session="'+sess+'"] input').forEach(function(cb){ cb.checked=false; });
       updateCount(sess);
     });
   });
 
-  // --- Dialog: vises når ALLE øvelser i ALLE pas er krydset af ---
+  // --- Dialog: vises når ALLE øvelser i ALLE pas er fuldført ---
   function allDone(){
     var keys=Object.keys(data), any=false;
     for(var s=0;s<keys.length;s++){
       var arr=data[keys[s]]; if(!arr||!arr.length) continue;
-      for(var i=0;i<arr.length;i++){ any=true; if(store[keys[s]+'_'+i]!==true) return false; }
+      for(var i=0;i<arr.length;i++){ any=true; if(!isDone(keys[s]+'_'+i)) return false; }
     }
     return any;
   }
@@ -384,8 +431,8 @@ function init(data){
   function openDoneModal(){ if(modal){ modal.hidden=false; var b=document.getElementById('dm-reset'); if(b) b.focus(); } }
   function closeDoneModal(){ if(modal) modal.hidden=true; }
   function resetAll(){
-    store={}; save();
-    document.querySelectorAll('.list[data-session] input').forEach(function(cb){ cb.checked=false; });
+    Object.keys(targets).forEach(function(key){ store[key]=0; renderRow(key); });
+    save();
     Object.keys(data).forEach(updateCount);
     closeDoneModal();
   }
@@ -418,7 +465,7 @@ function init(data){
   });
 
   var foot=document.getElementById('foot');
-  if(foot) foot.textContent='Afkryds øvelser undervejs — det huskes på denne enhed. Tilpas vægt og udslag til dit knæ.';
+  if(foot) foot.textContent='Tæl sæt med + undervejs — øvelsen vinges af ved sidste sæt, og det huskes på denne enhed.';
 } // init
 })();
 </script>
